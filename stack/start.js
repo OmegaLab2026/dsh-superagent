@@ -26,6 +26,10 @@ const PANEL_DIR = join(STACK, 'panel')
 const DATA = process.env.SUPERAGENT_DATA ?? join(homedir(), '.dsh', 'superagent')
 const m1Port = Number(process.env.SUPERAGENT_M1_PORT ?? 43140)
 const panelPort = Number(process.env.SUPERAGENT_M3_PORT ?? 43150)
+/** Worker is on unless explicitly switched off; execution spends model quota, so say so loudly below. */
+const workerOn = process.env.SUPERAGENT_WORKER !== '0'
+/** Sessions run under the user's own DSH home so they inherit its login and model settings. */
+const dshHome = process.env.DSH_HOME ?? join(homedir(), '.dsh')
 
 for (const dir of [DATA, join(DATA, 'logs'), join(DATA, 'work'), join(DATA, 'config')]) mkdirSync(dir, { recursive: true })
 
@@ -81,10 +85,11 @@ if (await health(`http://127.0.0.1:${m1Port}/api/health`)) {
     M1_PORT: String(m1Port),
     M1_DB: join(DATA, 'm1.sqlite'),
     M1_POLICY: policyPath,
-    M2_WORKER: process.env.SUPERAGENT_WORKER === '1' ? '1' : '0',
+    M2_WORKER: workerOn ? '1' : '0',
     M2_DB: join(DATA, 'm1.sqlite'),
     M2_WORK: join(DATA, 'work'),
-    M2_DSH_HOME: join(DATA, 'dsh-home'),
+    M2_CWD: DATA,
+    M2_DSH_HOME: dshHome,
     M1_URL: `http://127.0.0.1:${m1Port}`,
   })
   if (!(await waitFor(`http://127.0.0.1:${m1Port}/api/health`))) {
@@ -111,4 +116,4 @@ console.log('')
 console.log(`面板：http://127.0.0.1:${panelPort}`)
 console.log(`内核：http://127.0.0.1:${m1Port}（内部用）`)
 console.log(`数据：${DATA}`)
-console.log(`Worker：${process.env.SUPERAGENT_WORKER === '1' ? '开' : '关（SUPERAGENT_WORKER=1 打开）'}`)
+console.log(`Worker：${workerOn ? '开（执行票会消耗模型额度，SUPERAGENT_WORKER=0 可关）' : '关'}`)

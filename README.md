@@ -16,10 +16,11 @@
 
 低风险票（A 档且有产出）由 Router 自动结单；其余停在「待人工」等你点一下。
 
-## 不能做什么
+## 要注意什么
 
-- **默认不执行票。** Worker 是关的——真正开工要起一个 DSH 会话，会消耗模型额度，所以做成 `SUPERAGENT_WORKER=1` 才开。
+- **执行票会消耗模型额度。** Worker 默认是开的：票一旦被接单，就会起一个真实的 DSH 会话去干。不想花额度时设 `SUPERAGENT_WORKER=0`。
 - **需要 Node ≥ 24.9。** 内核用 `node:sqlite`，低于这个版本起不来。
+- **需要 `dsh` 在 PATH 上。** 装了 DSH Desktop 本来就有；没有的话 Worker 起不来，票会停在原地并留下一条失败报告。
 - 面板与内核占 `43140` / `43150`，被别的程序占用时要先改端口。
 
 ## 安装
@@ -42,7 +43,7 @@ dsh plugin --profile desktop add https://github.com/OmegaLab2026/dsh-superagent
 
 1. 在 **Input** 里写一条请求，或在模板里挑一个，点发送。
 2. 请求成为一张票，Router 当场给决定：接单、忽略、还是不可用，并写下理由。
-3. 接单的票进 **Working Space**，出现在「在施工」。
+3. 接单的票进 **Working Space**，出现在「在施工」，Worker 随即起一个 DSH 会话执行它。
 4. 跑完转到「待人工」，你点通过或退回。
 5. 通过后进「已完工」，`Consume` 里累计这一票的耗时与 token。
 
@@ -67,12 +68,12 @@ dsh plugin --profile desktop add https://github.com/OmegaLab2026/dsh-superagent
 | 变量 | 默认 | 作用 |
 |---|---|---|
 | `DSH_SUPERAGENT_AUTOSTART` | `1` | 设为 `0` 关掉插件自启，改为自己跑 `node stack/start.js` |
-| `SUPERAGENT_WORKER` | `0` | 设为 `1` 才启动 Worker 真正执行票；执行会消耗模型额度，所以默认关 |
+| `SUPERAGENT_WORKER` | `1` | 设为 `0` 关掉 Worker。开着时每张被接单的票都会起一个真实 DSH 会话，消耗模型额度 |
 | `DSH_SUPERAGENT_HOME` | `~/.dsh/superagent` | 数据根 |
 | `SUPERAGENT_M1_PORT` / `SUPERAGENT_M3_PORT` | `43140` / `43150` | 端口 |
 | `DSH_BIN` | 空 | 指到具体的 `dsh` 可执行文件；空则用 PATH 上的 `dsh` |
 
-Worker 打开后，每张票会起一个真实的 DSH session（`dsh headless --json`）。`dsh` 从 PATH 解析，装了 DSH Desktop 本来就在那里。
+Worker 用你的 `~/.dsh` 起会话（`dsh headless --json`），所以直接沿用你已登录的账号与模型设置；`dsh` 从 PATH 解析，装了 DSH Desktop 本来就在那里。想让它完全独立，设 `DSH_HOME` 指向另一个目录。
 
 ## 策略
 

@@ -16,10 +16,11 @@ Superagent in the DSH sidebar: write one request, it becomes a ticket, the route
 
 Low-risk tickets (tier A with artifacts) are auto-closed by the router; the rest wait under "need human" for one click.
 
-## What it does not do
+## What to watch out for
 
-- **It does not execute tickets by default.** The worker is off: running a ticket starts a real DSH session and spends model quota, so it takes `SUPERAGENT_WORKER=1` to turn on.
+- **Executing tickets spends model quota.** The worker is on by default: once a ticket is accepted it starts a real DSH session to do the work. Set `SUPERAGENT_WORKER=0` when you would rather not spend anything.
 - **Node ≥ 24.9 is required.** The kernel uses `node:sqlite`.
+- **`dsh` must be on PATH.** Installing DSH Desktop already puts it there; without it the worker cannot start and the ticket stops in place with a failure report.
 - The panel and kernel occupy `43140` / `43150`; change the ports if something else holds them.
 
 ## Install
@@ -42,7 +43,7 @@ Side-panel form (left rail entry plus the narrow right pane):
 
 1. Write a request in **Input**, or pick a template, and send.
 2. The request becomes a ticket; the router decides on the spot — accept, ignore, or unavailable — and records why.
-3. Accepted tickets land in **Working Space** under "in progress".
+3. Accepted tickets land in **Working Space** under "in progress", and the worker starts a DSH session to do the work.
 4. When the run finishes the ticket moves to "need human"; approve or send it back.
 5. Approved tickets move to "finished", and **Consume** accumulates their time and tokens.
 
@@ -67,12 +68,12 @@ Both services bind `127.0.0.1` only — nothing is reachable from the LAN or the
 | Variable | Default | Effect |
 |---|---|---|
 | `DSH_SUPERAGENT_AUTOSTART` | `1` | `0` disables plugin-side autostart; run `node stack/start.js` yourself |
-| `SUPERAGENT_WORKER` | `0` | `1` starts the worker that actually executes tickets — it spends model quota |
+| `SUPERAGENT_WORKER` | `1` | `0` turns the worker off. While on, every accepted ticket starts a real DSH session and spends model quota |
 | `DSH_SUPERAGENT_HOME` | `~/.dsh/superagent` | State root |
 | `SUPERAGENT_M1_PORT` / `SUPERAGENT_M3_PORT` | `43140` / `43150` | Ports |
 | `DSH_BIN` | empty | Explicit `dsh` executable; empty means the `dsh` on PATH |
 
-With the worker on, each ticket runs a real DSH session through `dsh headless --json`.
+The worker runs sessions under your own `~/.dsh` (`dsh headless --json`), so it inherits the account and model settings you are already logged in with. `dsh` is resolved from PATH, where DSH Desktop puts it. Point `DSH_HOME` elsewhere to isolate it completely.
 
 ## Policy
 
