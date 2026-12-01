@@ -7,7 +7,7 @@
 <img width="880" alt="DSH-SuperAgent main page: input, role state, ticket columns, cost" src="docs/wide.png">
 
 <p>
-<img alt="version" src="https://img.shields.io/badge/version-v0.1.0-blueviolet">
+<img alt="version" src="https://img.shields.io/badge/version-v0.1.1-blueviolet">
 <img alt="license" src="https://img.shields.io/badge/license-MIT-blue">
 <img alt="node" src="https://img.shields.io/badge/node-%E2%89%A524.9-brightgreen">
 <img alt="dsh" src="https://img.shields.io/badge/DSH-%E2%89%A50.2.0--rc.2-6f42c1">
@@ -99,7 +99,7 @@ These serve different purposes rather than replacing each other: the prototype e
 
 ## Install
 
-**Current version: v0.1.0** — see [CHANGELOG.md](CHANGELOG.md).
+**Current version: v0.1.1** — see [CHANGELOG.md](CHANGELOG.md).
 
 > The npm package is not published yet. Install from the repository for now; this will become `dsh plugin add @omegalab/dsh-superagent`.
 
@@ -109,7 +109,7 @@ dsh plugin --profile desktop add https://github.com/OmegaLab2026/dsh-superagent
 
 Then **fully quit and reopen DSH Desktop** — the host half loads at process start and cannot be hot-swapped.
 
-Other ways: install the [`omegalab-dsh-superagent-0.1.0.tgz`](https://github.com/OmegaLab2026/dsh-superagent/releases/download/v0.1.0/omegalab-dsh-superagent-0.1.0.tgz) tarball from the v0.1.0 release, or clone the repo and run `node scripts/install-local.mjs` (it backs up the profile first).
+Other ways: install the [`omegalab-dsh-superagent-0.1.1.tgz`](https://github.com/OmegaLab2026/dsh-superagent/releases/download/v0.1.1/omegalab-dsh-superagent-0.1.1.tgz) tarball from the latest release, or clone the repo and run `node scripts/install-local.mjs` (it backs up the profile first).
 
 Side-panel form (left rail entry plus the narrow right pane):
 

@@ -1,6 +1,6 @@
 {
   "name": "@omegalab/dsh-superagent",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "DSH 侧栏里的多智能体工作台：需求变工单、Router 决策、Worker 执行、人工审批；内核与面板随包分发，本地优先。",
   "type": "module",
   "license": "MIT",
