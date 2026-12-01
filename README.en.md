@@ -1,16 +1,54 @@
 # DSH-SuperAgent
 
-Superagent in the DSH sidebar: the kernel (M1), the panel (M3) and the client UI ship in one package, so the tab works right after install. State lives in your home directory, so upgrading the plugin never touches your tickets.
+Superagent in the DSH sidebar: write one request, it becomes a ticket, the router decides whether to take it and who runs it, and you only approve. The kernel (M1) and the panel (M3) ship inside the plugin, so it works right after install.
 
-## After installing
+<img width="880" alt="DSH-SuperAgent main page" src="docs/wide.png">
 
-1. Install `@omegalab/dsh-superagent` from the DSH plugin market and restart DSH Desktop.
-2. A "DSH-SuperAgent" entry appears in the left rail and the right sidebar. Open it; the bundled stack starts itself on the first request.
-3. Write a request in **Input**, or pick a template (research / dev / bug / review / ops).
-4. The request becomes a ticket and the router decides on the spot: accept, ignore, or unavailable. Accepted tickets show up in **Working Space**.
-5. Finished tickets wait under **need human**; approve or send back. Low-risk tickets with artifacts are auto-closed.
+## What it does
 
-## Layout
+| Area | Purpose |
+|---|---|
+| **Input** | Composer plus five templates (research / dev / bug / review / ops); one click fills it |
+| **Role State** | Router decisions today, worker online and queued, team orchestration split |
+| **Working Space** | Three columns — in progress / need human / finished; click any ticket for details |
+| **Consume** | Wall-clock time (measured from worker session events) and token spend (estimated from text length, labelled as such) |
+| Ticket detail | Original request, latest report, change summary, evidence, artifacts, and approve / send back / drop / retry |
+
+Low-risk tickets (tier A with artifacts) are auto-closed by the router; the rest wait under "need human" for one click.
+
+## What it does not do
+
+- **It does not execute tickets by default.** The worker is off: running a ticket starts a real DSH session and spends model quota, so it takes `SUPERAGENT_WORKER=1` to turn on.
+- **Node ≥ 24.9 is required.** The kernel uses `node:sqlite`.
+- The panel and kernel occupy `43140` / `43150`; change the ports if something else holds them.
+
+## Install
+
+> The npm package is not published yet. Install from the repository for now; this section will point at `dsh plugin add @omegalab/dsh-superagent` once it is.
+
+```powershell
+dsh plugin --profile desktop add https://github.com/OmegaLab2026/dsh-superagent
+```
+
+Then **fully quit and reopen DSH Desktop** — the host half loads at process start and cannot be hot-swapped.
+
+You can also install the `omegalab-dsh-superagent-0.1.0.tgz` tarball, or clone the repo and run `node scripts/install-local.mjs` (it backs the profile up to `.profile-backups/` first).
+
+Side-panel form (left rail entry plus the narrow right pane):
+
+<img width="240" alt="Sidebar form" src="docs/sidebar.png">
+
+## One full round
+
+1. Write a request in **Input**, or pick a template, and send.
+2. The request becomes a ticket; the router decides on the spot — accept, ignore, or unavailable — and records why.
+3. Accepted tickets land in **Working Space** under "in progress".
+4. When the run finishes the ticket moves to "need human"; approve or send it back.
+5. Approved tickets move to "finished", and **Consume** accumulates their time and tokens.
+
+The first time you open the tab, the plugin starts the bundled stack and the panel is ready in three to five seconds.
+
+## Data and ports
 
 | Item | Where |
 |---|---|
@@ -22,12 +60,14 @@ Superagent in the DSH sidebar: the kernel (M1), the panel (M3) and the client UI
 | Kernel | `http://127.0.0.1:43140` |
 | Panel | `http://127.0.0.1:43150` |
 
+Both services bind `127.0.0.1` only — nothing is reachable from the LAN or the internet. Upgrading the plugin never touches your tickets: state lives in your home directory, not in the package.
+
 ## Switches
 
 | Variable | Default | Effect |
 |---|---|---|
 | `DSH_SUPERAGENT_AUTOSTART` | `1` | `0` disables plugin-side autostart; run `node stack/start.js` yourself |
-| `SUPERAGENT_WORKER` | `0` | `1` starts the worker that actually executes tickets — it spends model quota, hence off by default |
+| `SUPERAGENT_WORKER` | `0` | `1` starts the worker that actually executes tickets — it spends model quota |
 | `DSH_SUPERAGENT_HOME` | `~/.dsh/superagent` | State root |
 | `SUPERAGENT_M1_PORT` / `SUPERAGENT_M3_PORT` | `43140` / `43150` | Ports |
 | `DSH_BIN` | empty | Explicit `dsh` executable; empty means the `dsh` on PATH |
@@ -38,6 +78,19 @@ With the worker on, each ticket runs a real DSH session through `dsh headless --
 
 The seeded `policy.json` runs in **observe** mode: events are recorded, nothing is accepted automatically, and the GitHub source is off. Set `mode` to `auto` and list allowed accounts under `sources.local.allowed` to change that.
 
+## Layout
+
+```
+lib/index.js          host half: /superagent/api/* reverse proxy + stack autostart
+lib/client.js         browser half (generated by scripts/build-client.mjs)
+src/client/index.tsx  browser half source
+stack/start.js        brings up M1 and the panel, owns the data dir
+stack/m1/             deterministic kernel: event → decision → ticket → review
+stack/panel/          panel server and UI
+cordis.patch.yml      bundle layer that inserts the superagent row
+test/smoke.mjs        offline self-check, never touches real data
+```
+
 ## Checks
 
 ```powershell
@@ -45,7 +98,14 @@ node test/smoke.mjs
 node stack/start.js
 ```
 
-`test/smoke.mjs` is expected to print `ALL PASS`. It spins a stub panel on a random port and never touches your data.
+`test/smoke.mjs` spins a stub panel on random ports and only exercises proxy forwarding, offline degradation, and client registration.
+
+## Troubleshooting
+
+- **The tab says the panel is offline** — read the tail of `~/.dsh/superagent/logs/stack.log`; usually a port conflict or Node below 24.9.
+- **No `superagent: 侧栏插件已加载` line in the host log** — the bundle did not load; check that `@omegalab/dsh-superagent` is in the profile's `dsh.profile.bundles`.
+- **That line appears but `客户端已挂载` does not** — the browser half did not start; open DevTools and look for `[superagent]` errors and `window.__SA_DIAG__`.
+- **Blank window** — restart DSH Desktop once; host and client halves load separately and can be out of step.
 
 ## License
 
