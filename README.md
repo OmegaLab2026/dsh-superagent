@@ -70,6 +70,32 @@ Low-risk tickets (tier A with artifacts) close themselves; everything else waits
 - **Data never leaves the machine.** Both services bind `127.0.0.1` only and make no outbound calls; upgrading the plugin never touches your tickets, which live in `~/.dsh/superagent`.
 - **Offline self-check.** `node test/smoke.mjs` spins a stub panel on random ports and runs 14 assertions without reading your data; expected output is `ALL PASS`.
 
+## How this relates to the DSH super-agent prototype
+
+DeepSeek Harness has a prototype of the same name ([deepseek-ai/dsh-superagent-prototype](https://github.com/deepseek-ai/dsh-superagent-prototype)). Its own README says "Research prototype for reference only, not an official DeepSeek product."; its deployment docs cover Linux / macOS (WSL on Windows), and running it needs pnpm, tmux, a dedicated profile and a dedicated CLI.
+
+This project **keeps the core design** and rebuilds the delivery.
+
+Four things kept:
+
+- Judgement separated from execution — a deterministic kernel decides, not a free-running model
+- Every ticket carries a mandate record and a policy version, so decisions stay attributable
+- One dedicated execution session per ticket instead of a reused session pool
+- An effect queue that commits before it applies, backed by a single-file SQLite ledger
+
+What changed:
+
+| Dimension | Official prototype | DSH-SuperAgent |
+|---|---|---|
+| Shape | Dedicated profile + its own web panel | Lives in the DSH sidebar, same window as the host |
+| Install | clone, pnpm install, create a profile, start a tmux session | One `dsh plugin add`; the stack starts itself on first open |
+| Platform | Deployment docs cover Linux / macOS | Verified natively on Windows; no WSL or tmux |
+| Dependencies | Node 22.19+, pnpm, tmux, Python, gh | Node 24.9+, zero third-party packages |
+| Event sources | GitHub (Feishu optional) | Sidebar input and local inbox, plus GitHub |
+| State | Configurable stateDir | `~/.dsh/superagent`, loopback listeners only |
+
+These serve different purposes rather than replacing each other: the prototype explores what a proactive agent for one repository should look like, while this project solves "can it be installed, will it run, can I see it". For the design rationale, the prototype's `docs/001-domain.md` through `006-deployment.md` are the better read.
+
 ## Install
 
 > The npm package is not published yet. Install from the repository for now; this will become `dsh plugin add @omegalab/dsh-superagent`.

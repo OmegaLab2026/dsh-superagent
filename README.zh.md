@@ -70,6 +70,32 @@ flowchart LR
 - **数据不出本机**：两个服务只绑 `127.0.0.1`，没有任何外联调用；升级插件也不会碰你的票，数据在 `~/.dsh/superagent`。
 - **离线可自检**：`node test/smoke.mjs` 在随机端口起假面板跑 14 项断言，不读你的真实数据，期望输出 `ALL PASS`。
 
+## 和官方 DSH super-agent 原型的关系
+
+DeepSeek Harness 团队有一个同名的 super-agent 原型（[deepseek-ai/dsh-superagent-prototype](https://github.com/deepseek-ai/dsh-superagent-prototype)），README 里自述 "Research prototype for reference only, not an official DeepSeek product."；部署文档覆盖 Linux / macOS（Windows 走 WSL），跑起来要 pnpm、tmux、独立 profile 和独立 CLI。
+
+本项目**沿用它的核心设计**，重做了交付形态。
+
+沿用的四条：
+
+- 判断与执行分离——决策由确定性内核做，不交给模型自由发挥
+- 每张票带授权记录（mandate）与策略版本，事后可追
+- 每票一个独立执行会话，不用会话池复用
+- 先落库后生效的 effect 队列，单文件 SQLite 账本
+
+重做的部分：
+
+| 维度 | 官方原型 | DSH-SuperAgent |
+|---|---|---|
+| 交付形态 | 独立 profile + 独立 Web 面板 | 装进 DSH 侧栏，与宿主同窗，不切换应用 |
+| 安装 | clone、pnpm install、建 profile、起 tmux 会话 | 一条 `dsh plugin add`，栈首次打开自启 |
+| 平台 | 部署文档覆盖 Linux / macOS | Windows 原生验证，不需要 WSL 或 tmux |
+| 依赖 | Node 22.19+、pnpm、tmux、Python、gh | Node 24.9+，零第三方包 |
+| 事件源 | GitHub（可选飞书） | 侧栏输入框与本地 inbox、GitHub |
+| 数据位置 | stateDir 可配 | `~/.dsh/superagent`，仅回环监听 |
+
+两者是不同定位，不是替代关系：原型验证「一个仓库的主动式 agent 该长什么样」，这个项目解决「装得上、跑得动、看得见」。要读设计理由，原型的 `docs/001-domain.md` 到 `006-deployment.md` 比这里有价值。
+
 ## 安装
 
 > npm 包尚未发布。现在从仓库安装，发布后这里会换成 `dsh plugin add @omegalab/dsh-superagent`。
