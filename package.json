@@ -58,10 +58,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Elycheng/dsh-superagent.git"
+    "url": "git+https://github.com/OmegaLab2026/dsh-superagent.git"
   },
-  "homepage": "https://github.com/Elycheng/dsh-superagent#readme",
+  "homepage": "https://github.com/OmegaLab2026/dsh-superagent#readme",
   "bugs": {
-    "url": "https://github.com/Elycheng/dsh-superagent/issues"
+    "url": "https://github.com/OmegaLab2026/dsh-superagent/issues"
   }
 }
