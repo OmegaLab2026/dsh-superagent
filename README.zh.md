@@ -111,7 +111,7 @@ dsh plugin --profile desktop add https://github.com/OmegaLab2026/dsh-superagent
 
 其它方式：
 
-- 下载 [`omegalab-dsh-superagent-0.1.0.tgz`](https://github.com/OmegaLab2026/dsh-superagent/releases) 本地装
+- 从 v0.1.0 Release 下载 [`omegalab-dsh-superagent-0.1.0.tgz`](https://github.com/OmegaLab2026/dsh-superagent/releases/download/v0.1.0/omegalab-dsh-superagent-0.1.0.tgz) 本地装
 - 克隆仓库后跑 `node scripts/install-local.mjs`（会先把 profile 备份到 `.profile-backups/`）
 
 侧栏形态（左栏入口 + 右侧窄栏）：

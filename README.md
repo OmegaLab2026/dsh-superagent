@@ -109,7 +109,7 @@ dsh plugin --profile desktop add https://github.com/OmegaLab2026/dsh-superagent
 
 Then **fully quit and reopen DSH Desktop** — the host half loads at process start and cannot be hot-swapped.
 
-Other ways: install the [`omegalab-dsh-superagent-0.1.0.tgz`](https://github.com/OmegaLab2026/dsh-superagent/releases) tarball, or clone the repo and run `node scripts/install-local.mjs` (it backs up the profile first).
+Other ways: install the [`omegalab-dsh-superagent-0.1.0.tgz`](https://github.com/OmegaLab2026/dsh-superagent/releases/download/v0.1.0/omegalab-dsh-superagent-0.1.0.tgz) tarball from the v0.1.0 release, or clone the repo and run `node scripts/install-local.mjs` (it backs up the profile first).
 
 Side-panel form (left rail entry plus the narrow right pane):
 
