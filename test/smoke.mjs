@@ -1,5 +1,5 @@
 /**
- * Offline smoke for dsh-superagent, no DSH, no real stack required.
+ * Offline smoke for @omegalab/dsh-superagent, no DSH, no real stack required.
  *
  *   node test/smoke.mjs          -> ALL PASS
  *
@@ -74,7 +74,7 @@ const panelUrl = 'http://127.0.0.1:' + panel.address().port
 /* ---------------- host half ---------------- */
 
 const plugin = await import(new URL('../lib/index.js', import.meta.url))
-check('host plugin exports name/apply', plugin.name === 'dsh-superagent' && typeof plugin.apply === 'function')
+check('host plugin exports name/apply', plugin.name === '@omegalab/dsh-superagent' && typeof plugin.apply === 'function')
 
 const { ctx, routes } = fakeHostCtx()
 plugin.apply(ctx, { panelUrl, timeoutMs: 5000, autoStart: false })
@@ -152,7 +152,7 @@ sandbox.globalThis = sandbox
 vm.createContext(sandbox)
 vm.runInContext(bundle, sandbox, { filename: 'lib/client.js' })
 
-check('client bundle registers itself with the module loader', registered.length === 1 && registered[0].id === 'dsh-superagent')
+check('client bundle registers itself with the module loader', registered.length === 1 && registered[0].id === '@omegalab/dsh-superagent')
 
 const ReactStub = {
   createElement: (...args) => ({ args }),
@@ -178,7 +178,7 @@ const clientCtx = {
   },
 }
 exports.apply(clientCtx)
-check('registers the right-sidebar tab type', tabTypes.length === 1 && tabTypes[0].kind === 'superagent' && tabTypes[0].id === 'dsh-superagent/main', JSON.stringify(tabTypes[0]?.id))
+check('registers the right-sidebar tab type', tabTypes.length === 1 && tabTypes[0].kind === 'superagent' && tabTypes[0].id === '@omegalab/dsh-superagent/main', JSON.stringify(tabTypes[0]?.id))
 check('registers body + title slots', slotRegs.some((m) => m.name === 'sidebar.right.pane.tab') && slotRegs.some((m) => m.name === 'sidebar.right.pane.tab.title'), slotRegs.map((m) => m.name).join(', '))
 check('injects the stylesheet', styleTags.length >= 1)
 

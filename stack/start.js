@@ -4,7 +4,7 @@
  * Used by the plugin's host half on the first request that finds the panel
  * down, and usable by hand:
  *
- *   node node_modules/dsh-superagent/stack/start.js
+ *   node node_modules/@omegalab/dsh-superagent/stack/start.js
  *
  * State lives outside the package, under $SUPERAGENT_DATA (default
  * ~/.dsh/superagent), so upgrading the plugin never touches your tickets.

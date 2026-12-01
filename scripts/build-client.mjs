@@ -20,7 +20,7 @@ const ENTRY = join(ROOT, 'src', 'client', 'index.tsx')
 const OUTDIR = join(ROOT, 'lib')
 const TMPFILE = join(OUTDIR, '.client.build.cjs')
 const OUTFILE = join(OUTDIR, 'client.js')
-const PLUGIN_ID = 'dsh-superagent'
+const PLUGIN_ID = '@omegalab/dsh-superagent'
 
 const binName = process.platform === 'win32' ? 'esbuild.cmd' : 'esbuild'
 

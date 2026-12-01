@@ -1,5 +1,5 @@
 /**
- * dsh-superagent — browser half.
+ * @omegalab/dsh-superagent — browser half.
  *
  * One page in DSH's right sidebar plus a full-width main page and (when the host
  * has it) a dsh-better-sidebar tab. All three render the same dashboard:
@@ -14,7 +14,7 @@
  */
 import * as React from 'react'
 
-const TAB_ID = 'dsh-superagent/main'
+const TAB_ID = '@omegalab/dsh-superagent/main'
 const TAB_KIND = 'superagent'
 const TAB_TITLE = 'DSH-SuperAgent'
 const PANEL_ID = 'superagent'
@@ -709,7 +709,7 @@ function installBetterSidebarTab(ctx: any): void {
         if (!service || typeof service.registerTab !== 'function') return
         bsCtx.effect(
           () => service.registerTab({
-            id: 'dsh-superagent:panel',
+            id: '@omegalab/dsh-superagent:panel',
             title: TAB_TITLE,
             component: (props: any) => React.createElement(Dashboard, props),
           }),

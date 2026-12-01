@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const PLUGIN = resolve(HERE, '..')
-const PACKAGE_NAME = 'dsh-superagent'
+const PACKAGE_NAME = '@omegalab/dsh-superagent'
 const FILES = ['package.json', 'pnpm-lock.yaml', 'cordis.patch.yml', 'cordis.yml']
 
 function parseArgs(argv) {
