@@ -55,5 +55,13 @@
     "build": "node scripts/build-client.mjs",
     "start": "node stack/start.js",
     "smoke": "node test/smoke.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Elycheng/dsh-superagent.git"
+  },
+  "homepage": "https://github.com/Elycheng/dsh-superagent#readme",
+  "bugs": {
+    "url": "https://github.com/Elycheng/dsh-superagent/issues"
   }
 }
