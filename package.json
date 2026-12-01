@@ -1,7 +1,7 @@
 {
   "name": "@omegalab/dsh-superagent",
   "version": "0.1.0",
-  "description": "把 superagent 放进 DSH 侧栏：下任务、看 Router 派活、人只审批；内核与面板随包分发，装完即用。",
+  "description": "DSH 侧栏里的多智能体工作台：需求变工单、Router 决策、Worker 执行、人工审批；内核与面板随包分发，本地优先。",
   "type": "module",
   "license": "MIT",
   "main": "lib/index.js",
@@ -48,8 +48,14 @@
     "dsh-plugin",
     "superagent",
     "multi-agent",
+    "agent-orchestration",
+    "agent-workflow",
     "ticket",
-    "review"
+    "task-routing",
+    "human-in-the-loop",
+    "approval",
+    "local-first",
+    "sidebar"
   ],
   "scripts": {
     "build": "node scripts/build-client.mjs",
