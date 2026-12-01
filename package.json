@@ -1,5 +1,5 @@
 {
-  "name": "dsh-superagent",
+  "name": "@omegalab/dsh-superagent",
   "version": "0.1.0",
   "description": "把 superagent 放进 DSH 侧栏：下任务、看 Router 派活、人只审批；内核与面板随包分发，装完即用。",
   "type": "module",

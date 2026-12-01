@@ -4,7 +4,7 @@ Superagent in the DSH sidebar: the kernel (M1), the panel (M3) and the client UI
 
 ## After installing
 
-1. Install `dsh-superagent` from the DSH plugin market and restart DSH Desktop.
+1. Install `@omegalab/dsh-superagent` from the DSH plugin market and restart DSH Desktop.
 2. A "DSH-SuperAgent" entry appears in the left rail and the right sidebar. Open it; the bundled stack starts itself on the first request.
 3. Write a request in **Input**, or pick a template (research / dev / bug / review / ops).
 4. The request becomes a ticket and the router decides on the spot: accept, ignore, or unavailable. Accepted tickets show up in **Working Space**.

@@ -5,7 +5,7 @@
 # the profile's own cordis.patch.yml for a manual install.
 - insert:
     - id: superagent
-      name: dsh-superagent
+      name: '@omegalab/dsh-superagent'
       config:
         panelUrl: http://127.0.0.1:43150
         timeoutMs: 20000

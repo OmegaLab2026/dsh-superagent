@@ -95,7 +95,7 @@ if (-not $SkipNpm) {
   } else {
     npm publish --access public
     if ($LASTEXITCODE -ne 0) { Fail 'npm publish' }
-    npm view dsh-superagent version
+    npm view @omegalab/dsh-superagent version
   }
 }
 
@@ -103,8 +103,8 @@ if (-not $SkipNpm) {
 Step 'market'
 Write-Host @"
 Repository: https://github.com/$Owner/$Repo
-Package:    https://www.npmjs.com/package/dsh-superagent
-Install:    dsh plugin --profile desktop add dsh-superagent
+Package:    https://www.npmjs.com/package/@omegalab/dsh-superagent
+Install:    dsh plugin --profile desktop add @omegalab/dsh-superagent
 
 The DSH market discovers plugins through catalog sources and then verifies the
 npm package, so npm publish above is what makes it installable. To get listed:

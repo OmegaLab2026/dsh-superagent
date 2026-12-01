@@ -33,7 +33,7 @@ npm publish --access public
 `npm publish` 会跑 `prepublishOnly`？本包没有，直接发。发完确认：
 
 ```powershell
-npm view dsh-superagent version
+npm view @omegalab/dsh-superagent version
 ```
 
 包必须带 `dsh.bundle.patch` 声明，市场才认它作插件——`package.json` 里已经有了。
@@ -49,7 +49,7 @@ DSH 的市场（`dsh-community-market`）本身不托管代码：它从目录源
 | DSH 1024Store | 向 [awesome-deepseek-harness-plugins](https://github.com/imsai-sh/awesome-deepseek-harness-plugins) 提 PR，登记 npm 包名与仓库地址 | 需人工合并，慢 |
 | dshfind / dshmarket | 在 [dshfind.com](https://dshfind.com) 或 [dshmarket.com](https://dshmarket.com) 按站点指引提交 | 各家规则不同 |
 
-也可以只发第 2 步：用户在市场的「自定义来源」里填你自己的 JSON，或直接用 `dsh plugin add dsh-superagent` 装。
+也可以只发第 2 步：用户在市场的「自定义来源」里填你自己的 JSON，或直接用 `dsh plugin add @omegalab/dsh-superagent` 装。
 
 ## 4. 发布前检查清单
 

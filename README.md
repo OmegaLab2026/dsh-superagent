@@ -6,7 +6,7 @@
 
 ## 装上之后
 
-1. 在 DSH 的插件市场里装 `dsh-superagent`，重开 DSH Desktop。
+1. 在 DSH 的插件市场里装 `@omegalab/dsh-superagent`，重开 DSH Desktop。
 2. 左侧栏 / 右侧栏出现「DSH-SuperAgent」。第一次打开会自启内嵌栈，等三到五秒面板就绪。
 3. 在 **Input** 里写一条请求，或在模板里挑一个（调研 / 开发 / Bug / 评审 / 运维），点发送。
 4. 这条请求成为一张票，Router 当场给出决定：接单、忽略、还是不可用。接单的票出现在 **Working Space**。
@@ -54,7 +54,7 @@ node stack/start.js      # 手动起栈，Ctrl+C 停
 ## 排错
 
 - 侧栏显示「面板离线」：看 `~/.dsh/superagent/logs/stack.log` 末尾；常见原因是端口被占或 Node 版本低于 24.9。
-- 宿主日志里没有 `superagent: 侧栏插件已加载`：bundle 没加载，检查 profile 的 `dsh.profile.bundles` 里有没有 `dsh-superagent`。
+- 宿主日志里没有 `superagent: 侧栏插件已加载`：bundle 没加载，检查 profile 的 `dsh.profile.bundles` 里有没有 `@omegalab/dsh-superagent`。
 - 有第一行、没有第二行（`客户端已挂载`）：浏览器半没跑起来，开 DevTools 看 `[superagent]` 开头的报错和 `window.__SA_DIAG__`。
 
 ## 许可
