@@ -7,6 +7,7 @@
 <img width="880" alt="DSH-SuperAgent 主页：输入、角色状态、工单三栏、消耗统计" src="docs/wide.png">
 
 <p>
+<img alt="version" src="https://img.shields.io/badge/version-v0.1.0-blueviolet">
 <img alt="license" src="https://img.shields.io/badge/license-MIT-blue">
 <img alt="node" src="https://img.shields.io/badge/node-%E2%89%A524.9-brightgreen">
 <img alt="dsh" src="https://img.shields.io/badge/DSH-%E2%89%A50.2.0--rc.2-6f42c1">
@@ -97,6 +98,8 @@ DeepSeek Harness 团队有一个同名的 super-agent 原型（[deepseek-ai/dsh-
 两者是不同定位，不是替代关系：原型验证「一个仓库的主动式 agent 该长什么样」，这个项目解决「装得上、跑得动、看得见」。要读设计理由，原型的 `docs/001-domain.md` 到 `006-deployment.md` 比这里有价值。
 
 ## 安装
+
+**当前版本 v0.1.0**，改动见 [CHANGELOG.md](CHANGELOG.md)。
 
 > npm 包尚未发布。现在从仓库安装，发布后这里会换成 `dsh plugin add @omegalab/dsh-superagent`。
 

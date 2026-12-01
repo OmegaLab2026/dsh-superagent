@@ -7,6 +7,7 @@
 <img width="880" alt="DSH-SuperAgent main page: input, role state, ticket columns, cost" src="docs/wide.png">
 
 <p>
+<img alt="version" src="https://img.shields.io/badge/version-v0.1.0-blueviolet">
 <img alt="license" src="https://img.shields.io/badge/license-MIT-blue">
 <img alt="node" src="https://img.shields.io/badge/node-%E2%89%A524.9-brightgreen">
 <img alt="dsh" src="https://img.shields.io/badge/DSH-%E2%89%A50.2.0--rc.2-6f42c1">
@@ -97,6 +98,8 @@ What changed:
 These serve different purposes rather than replacing each other: the prototype explores what a proactive agent for one repository should look like, while this project solves "can it be installed, will it run, can I see it". For the design rationale, the prototype's `docs/001-domain.md` through `006-deployment.md` are the better read.
 
 ## Install
+
+**Current version: v0.1.0** — see [CHANGELOG.md](CHANGELOG.md).
 
 > The npm package is not published yet. Install from the repository for now; this will become `dsh plugin add @omegalab/dsh-superagent`.
 
