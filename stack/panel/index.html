@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>M3 验收面板</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header>
+    <h1>M3 验收面板</h1>
+    <div class="kpi"><span id="wip">WIP —</span><span id="count">队列 —</span></div>
+  </header>
+  <nav id="tabs" aria-label="tabs">
+    <button data-tab="overview">Overview</button>
+    <button data-tab="source">Source</button>
+    <button data-tab="trigger">Trigger</button>
+    <button data-tab="eval">Eval</button>
+    <button data-tab="execution">Execution</button>
+    <button data-tab="settings">Settings</button>
+  </nav>
+  <main>
+    <section id="composer" aria-label="create task">
+      <div class="composer-head">
+        <h2>发任务</h2>
+        <span class="hint">只写需求也行，其余字段自动补全</span>
+      </div>
+      <div class="composer-row">
+        <label for="template">模板</label>
+        <select id="template">
+          <option value="bug">Bug 修复</option>
+          <option value="research">调研 / 报告</option>
+          <option value="review">代码评审</option>
+          <option value="dev">开发</option>
+          <option value="refactor">重构</option>
+          <option value="ops">运维 / 排查</option>
+          <option value="custom">自由输入</option>
+        </select>
+        <button id="apply-template" type="button">套用模板</button>
+      </div>
+      <textarea id="task-text" rows="5" placeholder="描述你要做的事；例如：修复登录页在空密码时的 500"></textarea>
+      <div class="composer-row">
+        <button id="voice" type="button">语音输入</button>
+        <button id="task-submit" type="button" class="primary">发送</button>
+        <span id="task-status" class="hint"></span>
+      </div>
+      <details class="auto-fields">
+        <summary>自动补全字段</summary>
+        <pre id="task-preview"></pre>
+      </details>
+    </section>
+    <section id="queue" aria-label="review queue"><p class="empty">加载中…</p></section>
+    <section id="recent" aria-label="recently completed"></section>
+    <section id="detail" aria-label="decision card"><p class="empty">选择一张票</p></section>
+    <section id="tools" aria-label="settings search history">
+      <div class="tool-block" id="overview">
+        <h3>Overview</h3>
+        <div id="overview-body"></div>
+      </div>
+      <div class="tool-block" id="execution">
+        <h3>Execution</h3>
+        <div id="execution-body"></div>
+      </div>
+      <div class="tool-block">
+        <h3>设置</h3>
+        <div id="settings"></div>
+      </div>
+      <div class="tool-block">
+        <h3>搜索</h3>
+        <input id="search" placeholder="票 / 决策 / 术语" aria-label="search">
+        <div id="searchResult"></div>
+      </div>
+      <div class="tool-block">
+        <h3>决策历史</h3>
+        <div id="decisions"></div>
+      </div>
+      <div class="tool-block">
+        <h3>术语表 <button id="lang-toggle" type="button">EN</button></h3>
+        <div id="glossary"></div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

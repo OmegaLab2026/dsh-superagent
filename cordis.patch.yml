@@ -1,0 +1,12 @@
+# Bundle layer for dsh-superagent.
+#
+# Selected as a profile bundle (listed in the profile's `dsh.profile.bundles`),
+# this row is inserted by the plugin manager. The same row may be appended to
+# the profile's own cordis.patch.yml for a manual install.
+- insert:
+    - id: superagent
+      name: dsh-superagent
+      config:
+        panelUrl: http://127.0.0.1:43150
+        timeoutMs: 20000
+        autoStart: true

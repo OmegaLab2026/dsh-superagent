@@ -1,0 +1,59 @@
+{
+  "name": "dsh-superagent",
+  "version": "0.1.0",
+  "description": "把 superagent 放进 DSH 侧栏：下任务、看 Router 派活、人只审批；内核与面板随包分发，装完即用。",
+  "type": "module",
+  "license": "MIT",
+  "main": "lib/index.js",
+  "icon": "icon.svg",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/*.js",
+    "src/**/*.tsx",
+    "scripts/*.mjs",
+    "stack/**/*.js",
+    "stack/**/*.json",
+    "stack/**/*.md",
+    "stack/**/*.sql",
+    "stack/panel/index.html",
+    "stack/panel/styles.css",
+    "test/*.mjs",
+    "docs/*.png",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md",
+    "README.en.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "dsh": ">=0.2.0-rc.2",
+    "node": ">=24.9.0"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    }
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "superagent",
+    "multi-agent",
+    "ticket",
+    "review"
+  ],
+  "scripts": {
+    "build": "node scripts/build-client.mjs",
+    "start": "node stack/start.js",
+    "smoke": "node test/smoke.mjs"
+  }
+}

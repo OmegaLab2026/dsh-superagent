@@ -1,0 +1,19 @@
+{
+  "mode": "observe",
+  "sources": {
+    "local": { "enabled": true, "allowed": ["me"], "bots": [] },
+    "github": { "enabled": false, "allowed": [], "bots": ["dependabot[bot]"] }
+  },
+  "admission": {
+    "listedUnaddressed": "inferred",
+    "unlistedAddressed": "ignore",
+    "unlistedUnaddressed": "ignore"
+  },
+  "rules": [],
+  "autoAccept": {
+    "enabled": false,
+    "tiers": ["A"],
+    "rate": 0,
+    "requireArtifacts": true
+  }
+}

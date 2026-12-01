@@ -1,0 +1,20 @@
+# 依赖与构建产物
+node_modules/
+pnpm-lock.yaml
+
+# 本机安装痕迹（不得入库）
+.profile-backups/
+.preview/
+*.log
+
+# 运行时数据
+data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
