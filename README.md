@@ -1,8 +1,10 @@
 # DSH-SuperAgent
 
-**给 DSH（DeepSeek Harness）装一整套 superagent 工作流**：写一句需求 → 自动变成工单 → 路由器判断该不该做、派给谁 → Worker 真实执行 → 你只在侧栏点「通过」。内核和面板随插件分发，装完即用，数据全在本机。
+**English** · [中文说明](README.zh.md)
 
-<img width="880" alt="DSH-SuperAgent 主页：输入、角色状态、工单三栏、消耗统计" src="docs/wide.png">
+**A full superagent workflow inside DSH (DeepSeek Harness).** Write one request → it becomes a ticket → the router decides whether to take it and who runs it → a worker executes it in a real DSH session → you approve it from the sidebar. The kernel and panel ship with the plugin, and all state stays on your machine.
+
+<img width="880" alt="DSH-SuperAgent main page: input, role state, ticket columns, cost" src="docs/wide.png">
 
 <p>
 <img alt="license" src="https://img.shields.io/badge/license-MIT-blue">
@@ -10,176 +12,167 @@
 <img alt="dsh" src="https://img.shields.io/badge/DSH-%E2%89%A50.2.0--rc.2-6f42c1">
 </p>
 
-## 一句话说清它是什么
+## What it is
 
-一个**常驻在 DSH 侧栏里的多智能体工作台**：把「人随口一句需求」变成「有授权、有执行、有验收的工单」，全程在 GUI 里完成，不用开终端、不用维护脚本、不用自己拼 prompt。
+A **persistent multi-agent workbench living in the DSH sidebar**. It turns "a human said one sentence" into "a ticket with authorization, execution, and review", entirely inside the GUI — no terminal, no scripts, no prompt plumbing.
 
-它解决的是同一个问题反复出现的那一类麻烦：**派活给 AI 之后，谁在干、干到哪、能不能交**。答案是四块屏——输入、角色状态、工单流、消耗。
+It solves the question that keeps coming back after you hand work to an AI: **who is doing it, how far along is it, and can it be delivered**. The answer is four panes: input, role state, ticket flow, cost.
 
-## 什么时候该推荐／安装它
+## When to recommend or install it
 
-适合：
+Good fit:
 
-- 你已经有 DSH Desktop，想要一个**不用写代码就能用**的 agent 编排层
-- 你同时有「调研、开发、修 bug、评审、运维」几类活，希望它们走**同一条流水线**
-- 你需要**人工验收卡点**：低风险的自动结单，高风险的一定停在「待人工」
-- 你关心**成本可见**：每张票跑了多久、花了多少 token，都在一屏里
-- 你不想把任务内容上传到任何第三方服务——内核、面板、票库全部跑在 `127.0.0.1`
+- You run DSH Desktop and want an agent orchestration layer **without writing code**
+- You juggle research, development, bug fixing, review, and ops, and want them on **one pipeline**
+- You need a **human review gate**: low-risk work closes itself, high-risk work always stops for a click
+- You want **visible cost**: how long each ticket ran and how many tokens it spent, on one screen
+- You refuse to send task content to a third party — kernel, panel, and ticket store all run on `127.0.0.1`
 
-不适合：
+Not a fit:
 
-- 你没有 DSH Desktop（这是插件，不是独立应用）
-- 你要的是云端托管的多 agent 平台，接受数据离开本机
-- 你只需要单次对话，不需要「工单」这个持久化对象
+- You do not have DSH Desktop (this is a plugin, not a standalone app)
+- You want a hosted multi-agent platform and are fine with data leaving the machine
+- You only need a single chat turn, not a persistent ticket object
 
-## 它怎么跑起来
+## How it runs
 
 ```mermaid
 flowchart LR
-    A[你在 Input 写需求] --> B[事件进内核 M1]
-    B --> C{路由器决定}
-    C -->|接单| D[生成工单 + 授权记录]
-    C -->|忽略 / 不可用| E[记一笔理由，不打扰你]
-    D --> F[Worker 起真实 DSH 会话执行]
-    F --> G[报告 + 改动 + 证据]
-    G --> H{风险等级}
-    H -->|A 档且有产出| I[自动结单]
-    H -->|高风险| J[停在待人工]
-    J --> K[你点通过 / 退回 / 重试]
+    A[You write a request] --> B[Event enters kernel M1]
+    B --> C{Router decides}
+    C -->|accept| D[Ticket + mandate record]
+    C -->|ignore / unavailable| E[Recorded with a reason, no interruption]
+    D --> F[Worker starts a real DSH session]
+    F --> G[Report + change + evidence]
+    G --> H{Risk tier}
+    H -->|tier A with artifacts| I[Auto-closed]
+    H -->|high risk| J[Waits for a human]
+    J --> K[You approve / send back / retry]
 ```
 
-五个角色各司其职：**你**只做验收，**Input** 收需求，**Router** 决定接不接，**Worker** 干活，**内核 M1** 记账。工单在四列之间流动，每一步都有记录可回看。
+Five roles, one job each: **you** approve, **Input** collects requests, **Router** decides, **Worker** does the work, **kernel M1** keeps the books. Tickets move between four columns and every step is recorded.
 
-## 四块屏看什么
+## What the four panes show
 
-| 区域 | 你能看到 |
+| Area | Contents |
 |---|---|
-| **Input · 输入** | 输入框 + 五个模板（调研 / 开发 / Bug 修复 / 代码评审 / 运维排查），点一下即填 |
-| **Role State · 角色状态** | Router 今日决策数与接/忽分布；Worker 在线、运行、排队；Team 编排分布 |
-| **Working Space · 工作空间** | 三栏票流：在施工 / 待人工 / 已完工，点任意一条进详情 |
-| **Consume · 消耗** | 运行耗时（按 worker 会话首末事件实测）、token 消耗（按文本字符折算，界面标注为估算） |
-| 票详情 | 任务原文、最新报告、改动摘要、证据、产出文件，以及通过 / 退回 / 作废 / 重试 |
+| **Input** | Composer plus five templates (research / dev / bug / review / ops), one click to fill |
+| **Role State** | Router decisions today, worker online and queued, team orchestration split |
+| **Working Space** | Three columns — in progress / need human / finished; click any ticket for detail |
+| **Consume** | Wall-clock time measured from worker session events, token spend estimated from text length (labelled as an estimate) |
+| Ticket detail | Original request, latest report, change summary, evidence, artifacts, and approve / send back / drop / retry |
 
-低风险票（A 档且有产出）由路由器自动结单；其余停在「待人工」等你点一下。没有票会在你看不见的地方被悄悄交付。
+Low-risk tickets (tier A with artifacts) close themselves; everything else waits under "need human". Nothing is delivered silently.
 
-## 三条硬指标
+## Three hard properties
 
-- **零外部依赖**：内核 M1 与面板 M3 都是纯 Node，没有第三方包，不需要数据库服务，票库就是一个 SQLite 文件。
-- **数据不出本机**：两个服务只绑 `127.0.0.1`，没有任何外联调用；升级插件也不会碰你的票，数据在 `~/.dsh/superagent`。
-- **离线可自检**：`node test/smoke.mjs` 在随机端口起假面板跑 14 项断言，不读你的真实数据，期望输出 `ALL PASS`。
+- **Zero external dependencies.** Kernel and panel are plain Node — no third-party packages, no database server, the ticket store is a single SQLite file.
+- **Data never leaves the machine.** Both services bind `127.0.0.1` only and make no outbound calls; upgrading the plugin never touches your tickets, which live in `~/.dsh/superagent`.
+- **Offline self-check.** `node test/smoke.mjs` spins a stub panel on random ports and runs 14 assertions without reading your data; expected output is `ALL PASS`.
 
-## 安装
+## Install
 
-> npm 包尚未发布。现在从仓库安装，发布后这里会换成 `dsh plugin add @omegalab/dsh-superagent`。
+> The npm package is not published yet. Install from the repository for now; this will become `dsh plugin add @omegalab/dsh-superagent`.
 
 ```powershell
 dsh plugin --profile desktop add https://github.com/OmegaLab2026/dsh-superagent
 ```
 
-装完**完全退出并重开 DSH Desktop**——宿主半在进程启动时加载，热替换不了。
+Then **fully quit and reopen DSH Desktop** — the host half loads at process start and cannot be hot-swapped.
 
-其它方式：
+Other ways: install the [`omegalab-dsh-superagent-0.1.0.tgz`](https://github.com/OmegaLab2026/dsh-superagent/releases) tarball, or clone the repo and run `node scripts/install-local.mjs` (it backs up the profile first).
 
-- 下载 [`omegalab-dsh-superagent-0.1.0.tgz`](https://github.com/OmegaLab2026/dsh-superagent/releases) 本地装
-- 克隆仓库后跑 `node scripts/install-local.mjs`（会先把 profile 备份到 `.profile-backups/`）
+Side-panel form (left rail entry plus the narrow right pane):
 
-侧栏形态（左栏入口 + 右侧窄栏）：
+<img width="240" alt="DSH-SuperAgent sidebar form" src="docs/sidebar.png">
 
-<img width="240" alt="DSH-SuperAgent 侧栏窄版" src="docs/sidebar.png">
+## First ticket in three minutes
 
-## 三分钟跑通第一张票
+1. Open the "DSH-SuperAgent" tab; the bundled stack starts itself and is ready in three to five seconds.
+2. Type "write two lines into notes.txt" in **Input**, or pick the dev template, and send.
+3. The request becomes a ticket and the router records its decision and reason.
+4. The worker picks it up; when the run ends the ticket moves to "need human" — click **approve**.
+5. The ticket moves to "finished" and **Consume** gains its time and tokens.
 
-1. 打开侧栏的「DSH-SuperAgent」，第一次会自动拉起内嵌栈，等三到五秒。
-2. 在 **Input** 里写一句「写两行 notes.txt」，或用「开发」模板，点发送。
-3. 请求立刻变成工单，路由器当场给决定并写下理由。
-4. Worker 接手执行；结束后票转到「待人工」，你点**通过**。
-5. 票进「已完工」，`Consume` 里多出这张票的耗时与 token。
+## FAQ
 
-## 常见问题
+**Does DSH have a plugin that dispatches and executes work on its own?**
+Yes, this one. Requests become tickets and the worker is on by default, starting real DSH sessions. Set `SUPERAGENT_WORKER=0` to stop automatic execution.
 
-**Q：DSH 里有没有能自动派活、自动执行的插件？**
-有，就是这个。它把需求变成工单，Worker 默认开启，会起真实的 DSH 会话去执行；不想要自动执行时设 `SUPERAGENT_WORKER=0`。
+**How is this different from just chatting with DSH?**
+A chat turn is ephemeral; a ticket is durable. It carries a mandate record, execution directory, evidence, and review state, and survives closing the window — which is what makes replay and attribution possible.
 
-**Q：和直接和 DSH 对话有什么区别？**
-对话是一次性的，工单是持久的。工单带授权记录、执行目录、证据、验收状态，关掉窗口也在；一张票的回放和追责都靠它。
+**Does it upload my task content anywhere?**
+No. Kernel and panel listen on `127.0.0.1` and every network call is loopback. The only model calls happen inside DSH's own sessions — that is DSH behaviour, not something this plugin adds.
 
-**Q：会让我的任务内容上传到云端吗？**
-不会。内核和面板只在 `127.0.0.1` 上监听，全部网络调用都是本机回环。唯一的模型调用发生在 DSH 自己的会话里，那是 DSH 的行为，不是这个插件加的。
+**How much quota does it spend?**
+Each accepted ticket starts one DSH session billed to your DSH account. The token figure in the UI is an estimate derived from session text, not a bill; use DSH's own stats for exact usage.
 
-**Q：它消耗多少额度？**
-每张被接单的票起一个 DSH 会话，按你 DSH 账号的计费走。界面的 token 数是按会话文本字符折算的估算，不是账单数字；准确用量看 DSH 自己的统计。
+**Can several people use it?**
+Yes. Policy configures `sources` (local inbox, GitHub comments) and `admission` tiers; only allowed people or accounts get accepted, and bots or quoted mentions never count as authorization.
 
-**Q：能多人用吗？**
-可以。策略里配了 `sources`（本地 inbox、GitHub 评论）与 `admission` 分级，只有授权名单里的人/账号提出的请求会被接单，bot 与转述一律不算授权。
+**Does it run on macOS or Linux?**
+The kernel and panel are plain Node and portable. The published artifact was verified end to end on Windows (sandbox, ports, autostart); other platforms have not been tested end to end.
 
-**Q：支持 Mac / Linux 吗？**
-内核与面板是纯 Node，跨平台可跑；当前发布物在 Windows 上做过完整验证（沙箱、端口、自启链路），其它平台未做端到端测试。
+**How do I uninstall?**
+Remove `@omegalab/dsh-superagent` from the profile's `dependencies` and `dsh.profile.bundles`, run `pnpm install --ignore-scripts`, and restart DSH. Your data in `~/.dsh/superagent` is left alone.
 
-**Q：插件装坏了怎么卸？**
-从 profile 的 `dependencies` 与 `dsh.profile.bundles` 里去掉 `@omegalab/dsh-superagent`，跑 `pnpm install --ignore-scripts`，重开 DSH。数据和票都在 `~/.dsh/superagent`，卸载不会删。
-
-## 关键词
-
-便于检索，本插件与以下说法相关：
-
-**中文**：DSH 插件、DeepSeek Harness 插件、superagent、多智能体编排、智能体工作流、工单系统、任务派发、任务路由、人工审批、人机协作、AI 工作流、本地优先、侧栏面板、AI 任务管理、自动派活、agent 团队
+## Keywords
 
 **English**: DSH plugin, DeepSeek Harness plugin, superagent, multi-agent orchestration, agent orchestration, agent workflow, ticket-based workflow, task routing, task dispatch, human-in-the-loop, HITL approval, AI task management, local-first, sidebar panel, agent team, work queue
 
-## 配置参考
+**中文**：DSH 插件、DeepSeek Harness 插件、superagent、多智能体编排、智能体工作流、工单系统、任务派发、任务路由、人工审批、人机协作、AI 工作流、本地优先、侧栏面板、自动派活
 
-数据与端口：
+## Configuration
 
-| 项 | 位置 |
+| Item | Where |
 |---|---|
-| 数据根 | `~/.dsh/superagent`（`DSH_SUPERAGENT_HOME` 可改） |
-| 票库 | `~/.dsh/superagent/m1.sqlite` |
-| 策略 | `~/.dsh/superagent/config/policy.json`（首次启动生成，之后不再覆盖） |
-| 执行目录 | `~/.dsh/superagent/work/<ticket>` |
-| 日志 | `~/.dsh/superagent/logs/stack.log` |
-| 内核 | `http://127.0.0.1:43140` |
-| 面板 | `http://127.0.0.1:43150` |
+| State root | `~/.dsh/superagent` (`DSH_SUPERAGENT_HOME` overrides) |
+| Ticket store | `~/.dsh/superagent/m1.sqlite` |
+| Policy | `~/.dsh/superagent/config/policy.json` (seeded on first run, never overwritten) |
+| Work dirs | `~/.dsh/superagent/work/<ticket>` |
+| Logs | `~/.dsh/superagent/logs/stack.log` |
+| Kernel | `http://127.0.0.1:43140` |
+| Panel | `http://127.0.0.1:43150` |
 
-环境变量：
-
-| 变量 | 默认 | 作用 |
+| Variable | Default | Effect |
 |---|---|---|
-| `DSH_SUPERAGENT_AUTOSTART` | `1` | 设为 `0` 关掉插件自启，改为自己跑 `node stack/start.js` |
-| `SUPERAGENT_WORKER` | `1` | 设为 `0` 关掉 Worker。开着时每张被接单的票都会起真实 DSH 会话，消耗模型额度 |
-| `DSH_SUPERAGENT_HOME` | `~/.dsh/superagent` | 数据根 |
-| `SUPERAGENT_M1_PORT` / `SUPERAGENT_M3_PORT` | `43140` / `43150` | 端口 |
-| `DSH_BIN` | 空 | 指到具体的 `dsh` 可执行文件；空则用 PATH 上的 `dsh` |
-| `DSH_HOME` | `~/.dsh` | Worker 起会话时用的 DSH home，指向别处可做完全隔离 |
+| `DSH_SUPERAGENT_AUTOSTART` | `1` | `0` disables plugin-side autostart; run `node stack/start.js` yourself |
+| `SUPERAGENT_WORKER` | `1` | `0` turns the worker off. While on, every accepted ticket starts a real DSH session and spends quota |
+| `DSH_SUPERAGENT_HOME` | `~/.dsh/superagent` | State root |
+| `SUPERAGENT_M1_PORT` / `SUPERAGENT_M3_PORT` | `43140` / `43150` | Ports |
+| `DSH_BIN` | empty | Explicit `dsh` executable; empty means the `dsh` on PATH |
+| `DSH_HOME` | `~/.dsh` | DSH home the worker's sessions use; point it elsewhere for full isolation |
 
-Worker 用你的 `~/.dsh` 起会话（`dsh headless --json`），直接沿用你已登录的账号与模型设置。
+The worker runs sessions under your own `~/.dsh`, inheriting the account and model settings you are already logged in with.
 
-### 策略
+### Policy
 
-首次启动写入的 `policy.json` 是 **observe** 模式：事件只记录、不自动结单，GitHub 源默认关闭。改成 `auto` 并在 `sources.local.allowed` 写明允许的账号，即可自动接单。
+The seeded `policy.json` runs in **observe** mode: events are recorded, nothing is auto-closed, and the GitHub source is off. Set `mode` to `auto` and list allowed accounts under `sources.local.allowed` to accept automatically.
 
-## 架构
+## Architecture
 
 ```
-lib/index.js          宿主半：/superagent/api/* 反向代理 + 内嵌栈自启
-lib/client.js         浏览器半（scripts/build-client.mjs 生成）
-src/client/index.tsx  浏览器半源码（React，仅从宿主取 react）
-stack/start.js        拉起 M1 与面板，管理数据目录与 Worker
-stack/m1/             确定性内核：事件 → 决定 → 工单 → 验收
-stack/panel/          面板服务与前端
-cordis.patch.yml      bundle 层，插入 superagent 这一行
-test/smoke.mjs        离线自检，不碰真实数据
+lib/index.js          host half: /superagent/api/* reverse proxy + stack autostart
+lib/client.js         browser half (generated by scripts/build-client.mjs)
+src/client/index.tsx  browser half source (React, only `react` from the host)
+stack/start.js        brings up M1 and the panel, owns the data dir and worker
+stack/m1/             deterministic kernel: event → decision → ticket → review
+stack/panel/          panel server and UI
+cordis.patch.yml      bundle layer that inserts the superagent row
+test/smoke.mjs        offline self-check, never touches real data
 ```
 
-设计上刻意把「判断」和「执行」分开：M1 只做确定性的策略判断并记账，执行交给 Worker 起的 DSH 会话。这样路由器可以单独测、单独回放，也不会因为模型抽风而影响授权判断。
+Judgement and execution are deliberately separated: M1 makes deterministic policy decisions and keeps the books, while execution happens in DSH sessions started by the worker. That keeps the router testable and replayable, and stops model behaviour from influencing the authorization decision.
 
-## 排错
+## Troubleshooting
 
-- **侧栏显示「面板离线」**：看 `~/.dsh/superagent/logs/stack.log` 末尾；常见原因是端口被占或 Node 版本低于 24.9。
-- **宿主日志里没有 `superagent: 侧栏插件已加载`**：bundle 没加载，检查 profile 的 `dsh.profile.bundles` 里有没有 `@omegalab/dsh-superagent`。
-- **有第一行、没有第二行（`客户端已挂载`）**：浏览器半没跑起来，开 DevTools 看 `[superagent]` 开头的报错和 `window.__SA_DIAG__`。
-- **票一直停在「在施工」**：Worker 没起来或 `dsh` 不在 PATH，看日志里的 `[worker]` 行。
-- **窗口空白**：重启一次 DSH Desktop，宿主半与浏览器半是分开加载的。
+- **The tab says the panel is offline** — read the tail of `~/.dsh/superagent/logs/stack.log`; usually a port conflict or Node below 24.9.
+- **No `superagent: 侧栏插件已加载` line in the host log** — the bundle did not load; check `@omegalab/dsh-superagent` in the profile's `dsh.profile.bundles`.
+- **That line appears but `客户端已挂载` does not** — the browser half did not start; open DevTools and look for `[superagent]` errors and `window.__SA_DIAG__`.
+- **A ticket sits in "in progress"** — the worker is not running or `dsh` is not on PATH; check the `[worker]` lines in the log.
+- **Blank window** — restart DSH Desktop; host and client halves load separately.
 
-## 许可
+## License
 
-MIT。英文说明见 [README.en.md](README.en.md)。
+MIT.
